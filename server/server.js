@@ -42,28 +42,34 @@ const wss = new WebSocketServer({ server });
 store.load();
 
 (function ensureOwner() {
-  if (!store.exists(OWNER_NAME)) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    store.create(OWNER_NAME, {
-      username: OWNER_NAME,
-      salt,
-      passHash: hash(OWNER_PASSWORD, salt),
-      isOwner: true,
-      coins: 999999,
-      xp: store.xpForLevel(99),
-      level: 99,
-      grade: 7,
-      wins: 0,
-      losses: 0,
-      streak: 0,
-      inventory: [...STARTER_KIT, ...SHOP.SWORDS.map((i) => i.id), ...SHOP.ARMORS.map((i) => i.id), ...SHOP.SKINS.map((i) => i.id)],
-      equipped: { sword: 'sword_owner', armor: 'armor_owner', skin: 'skin_alien_king' },
-      battlePass: { premium: true, xp: BP_TIERS * BP_XP_PER_TIER, tier: BP_TIERS, claimed: [] },
-      banned: false,
-      createdAt: Date.now()
-    });
-    console.log(`Owner account ready → username "${OWNER_NAME}"`);
+  const existing = store.get(OWNER_NAME);
+  if (existing) {
+    existing.salt = crypto.randomBytes(16).toString('hex');
+    existing.passHash = hash(OWNER_PASSWORD, existing.salt);
+    store.save();
+    console.log(`Owner account "${OWNER_NAME}" ready — password loaded from ${process.env.OWNER_PASSWORD ? 'OWNER_PASSWORD env' : 'data/owner-password.txt'}`);
+    return;
   }
+  const salt = crypto.randomBytes(16).toString('hex');
+  store.create(OWNER_NAME, {
+    username: OWNER_NAME,
+    salt,
+    passHash: hash(OWNER_PASSWORD, salt),
+    isOwner: true,
+    coins: 999999,
+    xp: store.xpForLevel(99),
+    level: 99,
+    grade: 7,
+    wins: 0,
+    losses: 0,
+    streak: 0,
+    inventory: [...STARTER_KIT, ...SHOP.SWORDS.map((i) => i.id), ...SHOP.ARMORS.map((i) => i.id), ...SHOP.SKINS.map((i) => i.id)],
+    equipped: { sword: 'sword_owner', armor: 'armor_owner', skin: 'skin_alien_king' },
+    battlePass: { premium: true, xp: BP_TIERS * BP_XP_PER_TIER, tier: BP_TIERS, claimed: [] },
+    banned: false,
+    createdAt: Date.now()
+  });
+  console.log(`Owner account "${OWNER_NAME}" created`);
 })();
 
 const sessions = new Map();
@@ -732,6 +738,12 @@ function handleMessage(ws, msg) {
           const salt = crypto.randomBytes(16).toString('hex');
           user.salt = salt;
           user.passHash = hash(pw, salt);
+          try {
+            fs.mkdirSync(path.join(__dirname, '..', 'data'), { recursive: true });
+            fs.writeFileSync(path.join(__dirname, '..', 'data', 'owner-password.txt'), pw);
+          } catch (err) {
+            console.error('Could not update owner-password.txt:', err.message);
+          }
           store.save();
           send(ws, 'admin:ok', { message: 'Your password has been changed' });
           break;

@@ -35,16 +35,22 @@ To find the host computer's IP: Windows → `ipconfig`, Mac/Linux → `ifconfig 
 ## Owner account 👑
 
 - Username: `MrZorix` — shown in-game as **MrZorix (owner)**
-- Password: **not stored in the code.** On the first start the server generates
-  one, prints it in the terminal, and saves it to `data/owner-password.txt`
-  (that folder is never uploaded to GitHub).
+- Password: **never stored in the code.** On every start the server takes the
+  password from (in order): the `OWNER_PASSWORD` environment variable, the file
+  `data/owner-password.txt`, or it generates a new one — prints it in the
+  terminal and saves it to that file (which is never uploaded to GitHub).
 
 **Change the password any time:** log in as MrZorix → 👑 Admin tab →
-🔑 *Change my password*. You can also set a specific one when starting:
+🔑 *Change my password* (this also updates `data/owner-password.txt` so it
+survives restarts). You can also set a specific one when starting:
 
 ```bash
 OWNER_PASSWORD=MySecretPassword npm start
 ```
+
+**Upgrading from an old version?** The server automatically replaces whatever
+owner password was saved before — the password printed at startup is the one
+that works.
 
 The owner gets:
 - Infinite coins, every item unlocked, level 99, crown badge
