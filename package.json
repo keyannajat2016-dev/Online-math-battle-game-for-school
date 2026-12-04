@@ -1,0 +1,17 @@
+{
+  "name": "math-arena",
+  "version": "1.0.0",
+  "description": "Online multiplayer math battle game for school (grades 1-7)",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node test/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.17.1"
+  }
+}

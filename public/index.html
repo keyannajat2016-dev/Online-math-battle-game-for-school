@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Math Arena ⚔️</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+</head>
+<body>
+
+<div id="screen-auth" class="screen active">
+  <div class="auth-card">
+    <h1 class="logo">⚔️ MATH ARENA</h1>
+    <p class="tagline">Answer math → attack your enemy → become the champion</p>
+    <div class="tabs">
+      <button id="tab-login" class="tab active">Log in</button>
+      <button id="tab-register" class="tab">Create account</button>
+    </div>
+    <form id="auth-form">
+      <input id="auth-username" placeholder="Username" autocomplete="username" maxlength="16" required />
+      <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" required />
+      <div id="grade-row" class="grade-row hidden">
+        <label>Pick your grade (how hard the math is):</label>
+        <div id="grade-picks"></div>
+      </div>
+      <div id="auth-error" class="error hidden"></div>
+      <button type="submit" class="btn primary big" id="auth-submit">Log in</button>
+    </form>
+  </div>
+</div>
+
+<div id="screen-game" class="screen">
+  <header class="topbar">
+    <div class="brand">⚔️ MATH ARENA</div>
+    <div id="me-chip" class="me-chip"></div>
+    <nav class="nav">
+      <button class="nav-btn active" data-screen="lobby">🏟️ Lobby</button>
+      <button class="nav-btn" data-screen="shop">🛒 Shop</button>
+      <button class="nav-btn" data-screen="inventory">🎒 Inventory</button>
+      <button class="nav-btn" data-screen="battlepass">🎫 Battle Pass</button>
+      <button class="nav-btn owner-only hidden" data-screen="admin">👑 Admin</button>
+      <button class="nav-btn" id="btn-logout">🚪 Log out</button>
+    </nav>
+  </header>
+
+  <main class="content">
+
+    <section id="panel-lobby" class="panel active">
+      <div class="lobby-grid">
+        <div class="card">
+          <h2>🏟️ Battle Rooms</h2>
+          <div class="btn-row">
+            <button class="btn primary" id="btn-create-room">➕ Create room</button>
+            <button class="btn" id="btn-practice">🤖 Practice vs Bot</button>
+          </div>
+          <div id="rooms-list" class="rooms-list"></div>
+          <div class="online-strip">🟢 Online: <span id="online-list">…</span></div>
+        </div>
+
+        <div class="card chat-card">
+          <h2>💬 Global Chat</h2>
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" placeholder="Say something…" maxlength="300" autocomplete="off" />
+            <button class="btn primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-room" class="panel">
+      <div class="card">
+        <div class="room-head">
+          <h2 id="room-title">Room</h2>
+          <button class="btn danger" id="btn-leave-room">🚪 Leave room</button>
+        </div>
+        <div id="room-members" class="room-members"></div>
+        <div class="btn-row">
+          <button class="btn primary big hidden" id="btn-start-battle">⚔️ START BATTLE</button>
+        </div>
+        <div class="voice-bar">
+          <button class="btn" id="btn-voice">🎙️ Join voice chat</button>
+          <button class="btn hidden" id="btn-ptt">🎤 HOLD TO TALK</button>
+          <span id="voice-status" class="muted"></span>
+        </div>
+        <h3>💬 Room chat</h3>
+        <div id="room-chat-log" class="chat-log small"></div>
+        <form id="room-chat-form" class="chat-form">
+          <input id="room-chat-input" placeholder="Talk to your room…" maxlength="300" autocomplete="off" />
+          <button class="btn primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="panel-battle" class="panel">
+      <div class="battle-wrap">
+        <div class="fighter me">
+          <div class="avatar" id="battle-my-avatar">🦊</div>
+          <div class="fighter-name" id="battle-my-name"></div>
+          <div class="hpbar"><div class="hp-fill" id="battle-my-hp"></div><span id="battle-my-hp-text"></span></div>
+        </div>
+        <div class="vs">⚔️</div>
+        <div class="fighter them">
+          <div class="avatar" id="battle-their-avatar">🤖</div>
+          <div class="fighter-name" id="battle-their-name"></div>
+          <div class="hpbar"><div class="hp-fill" id="battle-their-hp"></div><span id="battle-their-hp-text"></span></div>
+        </div>
+      </div>
+      <div class="card battle-card">
+        <div id="battle-turn-label" class="turn-label"></div>
+        <div id="battle-question" class="question hidden"></div>
+        <div id="battle-choices" class="choices hidden"></div>
+        <div id="battle-fraction" class="hidden">
+          <form id="fraction-form" class="chat-form">
+            <input id="fraction-input" placeholder="e.g. 3/4" autocomplete="off" />
+            <button class="btn primary">Attack! ⚔️</button>
+          </form>
+        </div>
+        <div id="battle-waiting" class="muted hidden">Enemy is answering…</div>
+        <div id="battle-result" class="hidden"></div>
+        <div id="battle-log" class="battle-log"></div>
+        <div class="voice-bar">
+          <button class="btn hidden" id="btn-ptt-battle">🎤 HOLD TO TALK</button>
+          <span id="battle-voice-status" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-shop" class="panel">
+      <div class="card"><h2>🛒 Shop</h2><p class="muted">Buy swords ⚔️, armor 🛡️ and skins 😎 with coins you win in battle.</p></div>
+      <div class="card"><h3>⚔️ Swords (damage)</h3><div class="items" id="shop-swords"></div></div>
+      <div class="card"><h3>🛡️ Armor (health + shield)</h3><div class="items" id="shop-armors"></div></div>
+      <div class="card"><h3>😎 Skins (your avatar)</h3><div class="items" id="shop-skins"></div></div>
+    </section>
+
+    <section id="panel-inventory" class="panel">
+      <div class="card"><h2>🎒 Inventory</h2><p class="muted">Tap an item you own to equip it.</p></div>
+      <div class="card"><h3>⚔️ Swords</h3><div class="items" id="inv-swords"></div></div>
+      <div class="card"><h3>🛡️ Armor</h3><div class="items" id="inv-armors"></div></div>
+      <div class="card"><h3>😎 Skins</h3><div class="items" id="inv-skins"></div></div>
+    </section>
+
+    <section id="panel-battlepass" class="panel">
+      <div class="card bp-head">
+        <h2>🎫 Battle Pass</h2>
+        <div id="bp-status"></div>
+        <button class="btn primary hidden" id="btn-buy-premium"></button>
+      </div>
+      <div class="card"><h3>🏆 Tiers</h3><div class="bp-tiers" id="bp-tiers"></div></div>
+    </section>
+
+    <section id="panel-admin" class="panel">
+      <div class="card">
+        <h2>👑 Owner Admin Panel</h2>
+        <div class="btn-row">
+          <button class="btn" id="btn-admin-refresh">🔄 Refresh players</button>
+        </div>
+        <div id="admin-users" class="admin-users"></div>
+      </div>
+      <div class="card">
+        <h3>📢 Server broadcast</h3>
+        <form id="broadcast-form" class="chat-form">
+          <input id="broadcast-input" placeholder="Message to every player…" maxlength="300" />
+          <button class="btn primary">Send</button>
+        </form>
+        <div id="admin-msg" class="muted"></div>
+        <h3>🔑 Change my password</h3>
+        <form id="owner-pw-form" class="chat-form">
+          <input id="owner-pw-input" type="password" placeholder="New password (min 4 characters)" maxlength="64" />
+          <button class="btn primary">Change</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
